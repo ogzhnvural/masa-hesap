@@ -328,4 +328,187 @@
             tasimaGridEl.appendChild(hBtn);
           }
         } else {
-          tasimaPanelEl.classList.
+          tasimaPanelEl.classList.add("gizli");
+        }
+      } else {
+        tasimaAcik = false;
+        btnTasiEl.classList.add("gizli");
+        tasimaPanelEl.classList.add("gizli");
+      }
+    }
+
+    function masaTasi(kaynakNo, hedefNo) {
+      const kaynak = parseMasa(masalarVeri[kaynakNo]);
+      const hedef = parseMasa(masalarVeri[hedefNo]);
+      if (kaynak.toplam <= 0) return;
+
+      const mesaj = hedef.toplam > 0
+        ? `Masa ${hedefNo} dolu (${hedef.toplam} ₺). Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) üzerine eklensin mi? (Yeni toplam: ${Number((hedef.toplam + kaynak.toplam).toFixed(2))} ₺)`
+        : `Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) Masa ${hedefNo}'e taşınsın mı?`;
+
+      if (!confirm(mesaj)) return;
+
+      runTransaction(ref(db, "masalar"), (mevcut) => {
+        if (!mevcut) return mevcut;
+        const yeniVeri = {};
+        for (let i = 1; i <= MASA_SAYISI; i++) {
+          if (mevcut[i] !== undefined && mevcut[i] !== null) {
+            yeniVeri[i] = mevcut[i];
+          }
+        }
+        const kVeri = parseMasa(yeniVeri[kaynakNo]);
+        if (kVeri.toplam <= 0) return;
+        const hVeri = parseMasa(yeniVeri[hedefNo]);
+
+        const tasinanKalemler = kVeri.kalemler.map((k) => ({
+          tutar: k.tutar,
+          saat: k.saat || "",
+          not: k.not || `Masa ${kaynakNo}'den`
+        }));
+
+        yeniVeri[hedefNo] = {
+          toplam: Number((hVeri.toplam + kVeri.toplam).toFixed(2)),
+          kalemler: [...hVeri.kalemler, ...tasinanKalemler]
+        };
+        yeniVeri[kaynakNo] = { toplam: 0, kalemler: [] };
+        return yeniVeri;
+      });
+
+      modalKapat();
+    }
+
+    function dinleyicileriDurdur() {
+      if (unsubConnected) { unsubConnected(); unsubConnected = null; }
+      if (unsubMasalar) { unsubMasalar(); unsubMasalar = null; }
+    }
+
+    function dinleyicileriBaslat() {
+      dinleyicileriDurdur();
+
+      unsubConnected = onValue(ref(db, ".info/connected"), (snap) => {
+        const bagli = snap.val() === true;
+        statusEl.textContent = bagli ? "Bağlı" : "Bağlantı Yok";
+        statusEl.className = bagli ? "status online" : "status offline";
+      });
+
+      unsubMasalar = onValue(ref(db, "masalar"), (snapshot) => {
+        masalarVeri = snapshot.val() || {};
+        for (let i = 1; i <= MASA_SAYISI; i++) {
+          const masa = parseMasa(masalarVeri[i]);
+          const btn = document.getElementById(`masa-${i}`);
+          btn.querySelector(".masa-tutar").textContent = `${masa.toplam} ₺`;
+          btn.classList.toggle("dolu", masa.toplam > 0);
+        }
+        modalGuncelle();
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      yukleniyorEl.classList.add("gizli");
+      if (user) {
+        loginEkraniEl.classList.add("gizli");
+        uygulamaEkraniEl.classList.remove("gizli");
+        dinleyicileriBaslat();
+      } else {
+        dinleyicileriDurdur();
+        uygulamaEkraniEl.classList.add("gizli");
+        loginEkraniEl.classList.remove("gizli");
+      }
+    });
+
+    loginFormEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginHataEl.textContent = "";
+      btnGirisEl.disabled = true;
+      btnGirisEl.textContent = "Giriş yapılıyor...";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("emailInput").value.trim(),
+          document.getElementById("sifreInput").value
+        );
+      } catch (err) {
+        loginHataEl.textContent = "E-posta veya şifre hatalı.";
+      } finally {
+        btnGirisEl.disabled = false;
+        btnGirisEl.textContent = "Giriş Yap";
+      }
+    });
+
+    document.getElementById("btnCikis").addEventListener("click", () => {
+      if (confirm("Oturum kapatılsın mı?")) {
+        modalKapat();
+        signOut(auth);
+      }
+    });
+
+    function modalAc(masaNo) {
+      seciliMasa = masaNo;
+      detayAcik = false;
+      tasimaAcik = false;
+      modalBaslikEl.textContent = `Masa ${masaNo}`;
+      tutarInputEl.value = "";
+      modalGuncelle();
+      overlayEl.classList.add("acik");
+      tutarInputEl.focus();
+    }
+
+    function modalKapat() {
+      overlayEl.classList.remove("acik");
+      seciliMasa = null;
+      detayAcik = false;
+      tasimaAcik = false;
+    }
+
+    btnDetayEl.addEventListener("click", () => {
+      detayAcik = !detayAcik;
+      modalGuncelle();
+    });
+
+    btnTasiEl.addEventListener("click", () => {
+      tasimaAcik = !tasimaAcik;
+      modalGuncelle();
+    });
+
+    document.getElementById("btnEkle").addEventListener("click", () => {
+      const deger = parseFloat(tutarInputEl.value);
+      if (isNaN(deger) || deger === 0) return;
+      const saat = simdiSaat();
+      runTransaction(ref(db, `masalar/${seciliMasa}`), (mevcut) => {
+        const masa = parseMasa(mevcut);
+        const yeniToplam = Math.max(0, Number((masa.toplam + deger).toFixed(2)));
+        const yeniKalemler = [...masa.kalemler, { tutar: Number(deger.toFixed(2)), saat }];
+        return { toplam: yeniToplam, kalemler: yeniToplam === 0 ? [] : yeniKalemler };
+      });
+      tutarInputEl.value = "";
+    });
+
+    document.getElementById("btnYaz").addEventListener("click", () => {
+      const deger = parseFloat(tutarInputEl.value);
+      if (isNaN(deger) || deger < 0) return;
+      const yuvarlanmis = Number(deger.toFixed(2));
+      const mevcutMasa = parseMasa(masalarVeri[seciliMasa]);
+      if (yuvarlanmis === 0) {
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
+      } else {
+        const kalem = { tutar: yuvarlanmis, saat: simdiSaat() };
+        if (mevcutMasa.toplam > 0) kalem.not = "Düzeltildi";
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: yuvarlanmis, kalemler: [kalem] });
+      }
+      tutarInputEl.value = "";
+    });
+
+    document.getElementById("btnTemizle").addEventListener("click", () => {
+      if (confirm(`Masa ${seciliMasa} hesabı sıfırlansın mı?`)) {
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
+        modalKapat();
+      }
+    });
+
+    document.getElementById("btnKapat").addEventListener("click", modalKapat);
+    overlayEl.addEventListener("click", (e) => {
+      if (e.target === overlayEl) modalKapat();
+    });
+  </script>
+</body>
+</html>
