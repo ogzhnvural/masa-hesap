@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Masa Hesap Takip</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 16px; background: #121212; color: #f5f5f5; min-height: 100vh; }
+    .gizli { display: none !important; }
+
+    /* Yükleniyor & Giriş Ekranı */
+    .merkez-kutu {
+      min-height: calc(100vh - 32px);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-kart {
+      background: #1e1e1e; border: 1px solid #333; border-radius: 16px;
+      width: 100%; max-width: 360px; padding: 28px 24px; text-align: center;
+    }
+    .login-kart h2 { margin: 0 0 20px; font-size: 1.5rem; }
+    .login-kart input {
+      width: 100%; padding: 14px; font-size: 1rem; border-radius: 10px;
+      border: 1px solid #444; background: #121212; color: #fff; margin-bottom: 12px;
+    }
+    .login-hata { color: #ef5350; font-size: 0.9rem; min-height: 20px; margin-bottom: 12px; }
+
+    /* Ana Uygulama */
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sag-bar { display: flex; align-items: center; gap: 8px; }
+    .status { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .online { background: #1b5e20; color: #a5d6a7; }
+    .offline { background: #b71c1c; color: #ffcdd2; }
+    .btn-cikis {
+      background: #2a2a2a; color: #ccc; border: 1px solid #444;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 700px) {
+      .grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .masa-btn {
+      background: #1e1e1e;
+      border: 2px solid #333;
+      border-radius: 14px;
+      padding: 24px 12px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+    .masa-btn:active { transform: scale(0.97); }
+    .masa-btn.dolu { background: #1a2e22; border-color: #2e7d32; }
+    .masa-no { font-size: 1.2rem; font-weight: 700; }
+    .masa-tutar { font-size: 1.5rem; font-weight: 800; color: #888; }
+    .masa-btn.dolu .masa-tutar { color: #66bb6a; }
+
+    /* Modal */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.acik { display: flex; }
+    .modal {
+      background: #1e1e1e; border: 1px solid #333; border-radius: 16px;
+      width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto;
+      padding: 22px; text-align: center;
+    }
+    .modal h2 { margin: 0 0 4px; font-size: 1.5rem; }
+    .mevcut-tutar { font-size: 2.5rem; font-weight: 800; color: #66bb6a; margin: 8px 0 10px; }
+
+    /* Eklenenler Detay Paneli */
+    .btn-detay {
+      background: #252525; color: #bbb; border: 1px solid #3a3a3a;
+      border-radius: 8px; padding: 7px 14px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; margin-bottom: 14px;
+    }
+    .detay-liste {
+      background: #141414; border: 1px solid #2e2e2e; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 14px; max-height: 150px; overflow-y: auto;
+      text-align: left;
+    }
+    .detay-satir {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid #242424; font-size: 0.95rem;
+    }
+    .detay-satir:last-child { border-bottom: none; }
+    .detay-tutar { font-weight: 700; color: #e0e0e0; }
+    .detay-tutar.eksi { color: #ef5350; }
+    .detay-meta { font-size: 0.8rem; color: #888; display: flex; gap: 6px; align-items: center; }
+    .detay-not {
+      background: #263238; color: #90caf9; padding: 2px 6px;
+      border-radius: 4px; font-size: 0.72rem;
+    }
+
+    input[type="number"] {
+      width: 100%; padding: 14px; font-size: 1.4rem; text-align: center;
+      border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
+      margin-bottom: 12px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    button.aksiyon {
+      padding: 14px; font-size: 1rem; font-weight: 700; border: none;
+      border-radius: 10px; cursor: pointer; color: #fff;
+    }
+    .btn-ekle { background: #2e7d32; }
+    .btn-yaz { background: #1565c0; }
+    .btn-tasi { width: 100%; background: #e65100; margin-bottom: 10px; }
+    .btn-temizle { width: 100%; background: #c62828; margin-bottom: 10px; }
+    .btn-kapat { width: 100%; background: #333; }
+    .btn-giris { width: 100%; background: #2e7d32; }
+
+    /* Masa Taşıma Paneli */
+    .tasima-panel {
+      background: #141414; border: 1px solid #333; border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .tasima-baslik { font-size: 0.9rem; color: #ccc; margin: 0 0 10px; font-weight: 600; }
+    .tasima-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .hedef-btn {
+      background: #242424; border: 1px solid #3d3d3d; border-radius: 8px;
+      padding: 10px 4px; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .hedef-btn.dolu { border-color: #2e7d32; background: #1a2e22; }
+    .hedef-no { font-size: 0.9rem; font-weight: 700; }
+    .hedef-tutar { font-size: 0.75rem; color: #999; }
+    .hedef-btn.dolu .hedef-tutar { color: #81c784; }
+  </style>
+</head>
+<body>
+
+  <div id="yukleniyor" class="merkez-kutu">Yükleniyor...</div>
+
+  <div id="loginEkrani" class="merkez-kutu gizli">
+    <form id="loginForm" class="login-kart">
+      <h2>Dükkan Girişi</h2>
+      <input type="email" id="emailInput" placeholder="E-posta" required autocomplete="username">
+      <input type="password" id="sifreInput" placeholder="Şifre" required autocomplete="current-password">
+      <div id="loginHata" class="login-hata"></div>
+      <button type="submit" class="aksiyon btn-giris" id="btnGiris">Giriş Yap</button>
+    </form>
+  </div>
+
+  <div id="uygulamaEkrani" class="gizli">
+    <header>
+      <h1>Masa Hesapları</h1>
+      <div class="sag-bar">
+        <div id="status" class="status offline">Bağlanıyor...</div>
+        <button id="btnCikis" class="btn-cikis">Çıkış</button>
+      </div>
+    </header>
+
+    <div class="grid" id="masaGrid"></div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h2 id="modalBaslik">Masa 1</h2>
+        <div class="mevcut-tutar" id="modalTutar">0 ₺</div>
+
+        <button id="btnDetay" class="btn-detay gizli">Eklenenleri Gör</button>
+        <div id="detayListe" class="detay-liste gizli"></div>
+
+        <input type="number" id="tutarInput" inputmode="decimal" placeholder="Tutar girin (örn: 150)">
+        <div class="btn-row">
+          <button class="aksiyon btn-ekle" id="btnEkle">+ Ekle</button>
+          <button class="aksiyon btn-yaz" id="btnYaz">Tutarı Yaz</button>
+        </div>
+
+        <button class="aksiyon btn-tasi gizli" id="btnTasi">Masa Taşı</button>
+        <div id="tasimaPanel" class="tasima-panel gizli">
+          <p class="tasima-baslik">Hangi masaya taşınsın?</p>
+          <div class="tasima-grid" id="tasimaGrid"></div>
+        </div>
+
+        <button class="aksiyon btn-temizle" id="btnTemizle">Hesabı Al / Temizle</button>
+        <button class="aksiyon btn-kapat" id="btnKapat">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2fgO3tgMRUnMKcUfNi0XkzFRAzVgU3SQ",
+      authDomain: "masa-hesap.firebaseapp.com",
+      databaseURL: "https://masa-hesap-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "masa-hesap",
+      storageBucket: "masa-hesap.firebasestorage.app",
+      messagingSenderId: "409874259367",
+      appId: "1:409874259367:web:c37644ca7fbd02044eaa82",
+      measurementId: "G-5TRQ5N3TGT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const MASA_SAYISI = 10;
+    let masalarVeri = {};
+    let seciliMasa = null;
+    let detayAcik = false;
+    let tasimaAcik = false;
+    let unsubConnected = null;
+    let unsubMasalar = null;
+
+    const yukleniyorEl = document.getElementById("yukleniyor");
+    const loginEkraniEl = document.getElementById("loginEkrani");
+    const uygulamaEkraniEl = document.getElementById("uygulamaEkrani");
+    const loginFormEl = document.getElementById("loginForm");
+    const loginHataEl = document.getElementById("loginHata");
+    const btnGirisEl = document.getElementById("btnGiris");
+    const gridEl = document.getElementById("masaGrid");
+    const overlayEl = document.getElementById("overlay");
+    const modalBaslikEl = document.getElementById("modalBaslik");
+    const modalTutarEl = document.getElementById("modalTutar");
+    const tutarInputEl = document.getElementById("tutarInput");
+    const statusEl = document.getElementById("status");
+    const btnDetayEl = document.getElementById("btnDetay");
+    const detayListeEl = document.getElementById("detayListe");
+    const btnTasiEl = document.getElementById("btnTasi");
+    const tasimaPanelEl = document.getElementById("tasimaPanel");
+    const tasimaGridEl = document.getElementById("tasimaGrid");
+
+    // Eski (tek sayı) ve yeni (toplam + kalemler) veri formatını ortak hale getir
+    function parseMasa(raw) {
+      if (raw === null || raw === undefined) {
+        return { toplam: 0, kalemler: [] };
+      }
+      if (typeof raw === "number") {
+        const tutar = Number(raw.toFixed(2));
+        return {
+          toplam: tutar,
+          kalemler: tutar > 0 ? [{ tutar, saat: "" }] : []
+        };
+      }
+      const toplam = Number(Number(raw.toplam || 0).toFixed(2));
+      const hamKalemler = Array.isArray(raw.kalemler)
+        ? raw.kalemler
+        : (raw.kalemler ? Object.values(raw.kalemler) : []);
+      const kalemler = hamKalemler.filter(Boolean);
+      return { toplam, kalemler };
+    }
+
+    function simdiSaat() {
+      return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    for (let i = 1; i <= MASA_SAYISI; i++) {
+      const btn = document.createElement("button");
+      btn.className = "masa-btn";
+      btn.id = `masa-${i}`;
+      btn.innerHTML = `<span class="masa-no">Masa ${i}</span><span class="masa-tutar">0 ₺</span>`;
+      btn.addEventListener("click", () => modalAc(i));
+      gridEl.appendChild(btn);
+    }
+
+    function modalGuncelle() {
+      if (seciliMasa === null) return;
+      const masa = parseMasa(masalarVeri[seciliMasa]);
+      modalTutarEl.textContent = `${masa.toplam} ₺`;
+
+      // Eklenenler butonu ve listesi
+      if (masa.kalemler.length > 0) {
+        btnDetayEl.classList.remove("gizli");
+        btnDetayEl.textContent = detayAcik
+          ? `Eklenenleri Gizle (${masa.kalemler.length}) ▴`
+          : `Eklenenleri Gör (${masa.kalemler.length}) ▾`;
+
+        if (detayAcik) {
+          detayListeEl.classList.remove("gizli");
+          detayListeEl.innerHTML = "";
+          masa.kalemler.forEach((k, idx) => {
+            const satir = document.createElement("div");
+            satir.className = "detay-satir";
+            const isaret = idx === 0 ? "" : (k.tutar > 0 ? "+" : "");
+            const tutarClass = k.tutar < 0 ? "detay-tutar eksi" : "detay-tutar";
+            const notHtml = k.not ? `<span class="detay-not">${k.not}</span>` : "";
+            satir.innerHTML = `
+              <span class="${tutarClass}">${idx + 1}. ${isaret}${k.tutar} ₺</span>
+              <span class="detay-meta">${notHtml}<span>${k.saat || ""}</span></span>
+            `;
+            detayListeEl.appendChild(satir);
+          });
+        } else {
+          detayListeEl.classList.add("gizli");
+        }
+      } else {
+        detayAcik = false;
+        btnDetayEl.classList.add("gizli");
+        detayListeEl.classList.add("gizli");
+      }
+
+      // Masa Taşıma butonu ve hedef ızgarası
+      if (masa.toplam > 0) {
+        btnTasiEl.classList.remove("gizli");
+        btnTasiEl.textContent = tasimaAcik ? "Taşımayı İptal Et" : "Masa Taşı";
+        if (tasimaAcik) {
+          tasimaPanelEl.classList.remove("gizli");
+          tasimaGridEl.innerHTML = "";
+          for (let i = 1; i <= MASA_SAYISI; i++) {
+            if (i === seciliMasa) continue;
+            const hedef = parseMasa(masalarVeri[i]);
+            const hBtn = document.createElement("button");
+            hBtn.className = hedef.toplam > 0 ? "hedef-btn dolu" : "hedef-btn";
+            hBtn.innerHTML = `
+              <span class="hedef-no">Masa ${i}</span>
+              <span class="hedef-tutar">${hedef.toplam > 0 ? hedef.toplam + " ₺" : "Boş"}</span>
+            `;
+            hBtn.addEventListener("click", () => masaTasi(seciliMasa, i));
+            tasimaGridEl.appendChild(hBtn);
+          }
+        } else {
+          tasimaPanelEl.classList.add("gizli");
+        }
+      } else {
+        tasimaAcik = false;
+        btnTasiEl.classList.add("gizli");
+        tasimaPanelEl.classList.add("gizli");
+      }
+    }
+
+    function masaTasi(kaynakNo, hedefNo) {
+      const kaynak = parseMasa(masalarVeri[kaynakNo]);
+      const hedef = parseMasa(masalarVeri[hedefNo]);
+      if (kaynak.toplam <= 0) return;
+
+      const mesaj = hedef.toplam > 0
+        ? `Masa ${hedefNo} dolu (${hedef.toplam} ₺). Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) üzerine eklensin mi? (Yeni toplam: ${Number((hedef.toplam + kaynak.toplam).toFixed(2))} ₺)`
+        : `Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) Masa ${hedefNo}'e taşınsın mı?`;
+
+      if (!confirm(mesaj)) return;
+
+      runTransaction(ref(db, "masalar"), (mevcut) => {
+        if (!mevcut) return mevcut;
+        const yeniVeri = {};
+        for (let i = 1; i <= MASA_SAYISI; i++) {
+          if (mevcut[i] !== undefined && mevcut[i] !== null) {
+            yeniVeri[i] = mevcut[i];
+          }
+        }
+        const kVeri = parseMasa(yeniVeri[kaynakNo]);
+        if (kVeri.toplam <= 0) return;
+        const hVeri = parseMasa(yeniVeri[hedefNo]);
+
+        const tasinanKalemler = kVeri.kalemler.map((k) => ({
+          tutar: k.tutar,
+          saat: k.saat || "",
+          not: k.not || `Masa ${kaynakNo}'den`
+        }));
+
+        yeniVeri[hedefNo] = {
+          toplam: Number((hVeri.toplam + kVeri.toplam).toFixed(2)),
+          kalemler: [...hVeri.kalemler, ...tasinanKalemler]
+        };
+        yeniVeri[kaynakNo] = { toplam: 0, kalemler: [] };
+        return yeniVeri;
+      });
+
+      modalKapat();
+    }
+
+    function dinleyicileriDurdur() {
+      if (unsubConnected) { unsubConnected(); unsubConnected = null; }
+      if (unsubMasalar) { unsubMasalar(); unsubMasalar = null; }
+    }
+
+    function dinleyicileriBaslat() {
+      dinleyicileriDurdur();
+
+      unsubConnected = onValue(ref(db, ".info/connected"), (snap) => {
+        const bagli = snap.val() === true;
+        statusEl.textContent = bagli ? "Bağlı" : "Bağlantı Yok";
+        statusEl.className = bagli ? "status online" : "status offline";
+      });
+
+      unsubMasalar = onValue(ref(db, "masalar"), (snapshot) => {
+        masalarVeri = snapshot.val() || {};
+        for (let i = 1; i <= MASA_SAYISI; i++) {
+          const masa = parseMasa(masalarVeri[i]);
+          const btn = document.getElementById(`masa-${i}`);
+          btn.querySelector(".masa-tutar").textContent = `${masa.toplam} ₺`;
+          btn.classList.toggle("dolu", masa.toplam > 0);
+        }
+        modalGuncelle();
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      yukleniyorEl.classList.add("gizli");
+      if (user) {
+        loginEkraniEl.classList.add("gizli");
+        uygulamaEkraniEl.classList.remove("gizli");
+        dinleyicileriBaslat();
+      } else {
+        dinleyicileriDurdur();
+        uygulamaEkraniEl.classList.add("gizli");
+        loginEkraniEl.classList.remove("gizli");
+      }
+    });
+
+    loginFormEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginHataEl.textContent = "";
+      btnGirisEl.disabled = true;
+      btnGirisEl.textContent = "Giriş yapılıyor...";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("emailInput").value.trim(),
+          document.getElementById("sifreInput").value
+        );
+      } catch (err) {
+        loginHataEl.textContent = "E-posta veya şifre hatalı.";
+      } finally {
+        btnGirisEl.disabled = false;
+        btnGirisEl.textContent = "Giriş Yap";
+      }
+    });
+
+    document.getElementById("btnCikis").addEventListener("click", () => {
+      if (confirm("Oturum kapatılsın mı?")) {
+        modalKapat();
+        signOut(auth);
+      }
+    });
+
+    function modalAc(masaNo) {
+      seciliMasa = masaNo;
+      detayAcik = false;
+      tasimaAcik = false;
+      modalBaslikEl.textContent = `Masa ${masaNo}`;
+      tutarInputEl.value = "";
+      modalGuncelle();
+      overlayEl.classList.add("acik");
+      tutarInputEl.focus();
+    }
+
+    function modalKapat() {
+      overlayEl.classList.remove("acik");
+      seciliMasa = null;
+      detayAcik = false;
+      tasimaAcik = false;
+    }
+
+    btnDetayEl.addEventListener("click", () => {
+      detayAcik = !detayAcik;
+      modalGuncelle();
+    });
+
+    btnTasiEl.addEventListener("click", () => {
+      tasimaAcik = !tasimaAcik;
+      modalGuncelle();
+    });
+
+    document.getElementById("btnEkle").addEventListener("click", () => {
+      const deger = parseFloat(tutarInputEl.value);
+      if (isNaN(deger) || deger === 0) return;
+      const saat = simdiSaat();
+      runTransaction(ref(db, `masalar/${seciliMasa}`), (mevcut) => {
+        const masa = parseMasa(mevcut);
+        const yeniToplam = Math.max(0, Number((masa.toplam + deger).toFixed(2)));
+        const yeniKalemler = [...masa.kalemler, { tutar: Number(deger.toFixed(2)), saat }];
+        return { toplam: yeniToplam, kalemler: yeniToplam === 0 ? [] : yeniKalemler };
+      });
+      tutarInputEl.value = "";
+    });
+
+    document.getElementById("btnYaz").addEventListener("click", () => {
+      const deger = parseFloat(tutarInputEl.value);
+      if (isNaN(deger) || deger < 0) return;
+      const yuvarlanmis = Number(deger.toFixed(2));
+      const mevcutMasa = parseMasa(masalarVeri[seciliMasa]);
+      if (yuvarlanmis === 0) {
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
+      } else {
+        const kalem = { tutar: yuvarlanmis, saat: simdiSaat() };
+        if (mevcutMasa.toplam > 0) kalem.not = "Düzeltildi";
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: yuvarlanmis, kalemler: [kalem] });
+      }
+      tutarInputEl.value = "";
+    });
+
+    document.getElementById("btnTemizle").addEventListener("click", () => {
+      if (confirm(`Masa ${seciliMasa} hesabı sıfırlansın mı?`)) {
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
+        modalKapat();
+      }
+    });
+
+    document.getElementById("btnKapat").addEventListener("click", modalKapat);
+    overlayEl.addEventListener("click", (e) => {
+      if (e.target === overlayEl) modalKapat();
+    });
+  </script>
+</body>
+</html>
