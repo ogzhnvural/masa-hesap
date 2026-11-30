@@ -110,13 +110,11 @@
       border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
       margin-bottom: 12px;
     }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     button.aksiyon {
       padding: 14px; font-size: 1rem; font-weight: 700; border: none;
       border-radius: 10px; cursor: pointer; color: #fff;
     }
-    .btn-ekle { background: #2e7d32; }
-    .btn-yaz { background: #1565c0; }
+    .btn-ekle { width: 100%; background: #2e7d32; margin-bottom: 10px; }
     .btn-tasi { width: 100%; background: #e65100; margin-bottom: 10px; }
     .btn-temizle { width: 100%; background: #c62828; margin-bottom: 10px; }
     .btn-kapat { width: 100%; background: #333; }
@@ -176,10 +174,7 @@
         <div id="detayListe" class="detay-liste gizli"></div>
 
         <input type="number" id="tutarInput" inputmode="decimal" placeholder="Tutar girin (örn: 150)">
-        <div class="btn-row">
-          <button class="aksiyon btn-ekle" id="btnEkle">+ Ekle</button>
-          <button class="aksiyon btn-yaz" id="btnYaz">Tutarı Yaz</button>
-        </div>
+        <button class="aksiyon btn-ekle" id="btnEkle">+ Ekle</button>
 
         <button class="aksiyon btn-tasi gizli" id="btnTasi">Masa Taşı</button>
         <div id="tasimaPanel" class="tasima-panel gizli">
@@ -239,7 +234,6 @@
     const tasimaPanelEl = document.getElementById("tasimaPanel");
     const tasimaGridEl = document.getElementById("tasimaGrid");
 
-    // Eski (tek sayı) ve yeni (toplam + kalemler) veri formatını ortak hale getir
     function parseMasa(raw) {
       if (raw === null || raw === undefined) {
         return { toplam: 0, kalemler: [] };
@@ -277,7 +271,6 @@
       const masa = parseMasa(masalarVeri[seciliMasa]);
       modalTutarEl.textContent = `${masa.toplam} ₺`;
 
-      // Eklenenler butonu ve listesi
       if (masa.kalemler.length > 0) {
         btnDetayEl.classList.remove("gizli");
         btnDetayEl.textContent = detayAcik
@@ -308,7 +301,6 @@
         detayListeEl.classList.add("gizli");
       }
 
-      // Masa Taşıma butonu ve hedef ızgarası
       if (masa.toplam > 0) {
         btnTasiEl.classList.remove("gizli");
         btnTasiEl.textContent = tasimaAcik ? "Taşımayı İptal Et" : "Masa Taşı";
@@ -480,21 +472,6 @@
         const yeniKalemler = [...masa.kalemler, { tutar: Number(deger.toFixed(2)), saat }];
         return { toplam: yeniToplam, kalemler: yeniToplam === 0 ? [] : yeniKalemler };
       });
-      tutarInputEl.value = "";
-    });
-
-    document.getElementById("btnYaz").addEventListener("click", () => {
-      const deger = parseFloat(tutarInputEl.value);
-      if (isNaN(deger) || deger < 0) return;
-      const yuvarlanmis = Number(deger.toFixed(2));
-      const mevcutMasa = parseMasa(masalarVeri[seciliMasa]);
-      if (yuvarlanmis === 0) {
-        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
-      } else {
-        const kalem = { tutar: yuvarlanmis, saat: simdiSaat() };
-        if (mevcutMasa.toplam > 0) kalem.not = "Düzeltildi";
-        set(ref(db, `masalar/${seciliMasa}`), { toplam: yuvarlanmis, kalemler: [kalem] });
-      }
       tutarInputEl.value = "";
     });
 
