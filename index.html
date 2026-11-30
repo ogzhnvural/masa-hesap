@@ -75,25 +75,71 @@
     .overlay.acik { display: flex; }
     .modal {
       background: #1e1e1e; border: 1px solid #333; border-radius: 16px;
-      width: 100%; max-width: 380px; padding: 24px; text-align: center;
+      width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto;
+      padding: 22px; text-align: center;
     }
-    .modal h2 { margin: 0 0 8px; font-size: 1.5rem; }
-    .mevcut-tutar { font-size: 2.6rem; font-weight: 800; color: #66bb6a; margin: 12px 0 20px; }
+    .modal h2 { margin: 0 0 4px; font-size: 1.5rem; }
+    .mevcut-tutar { font-size: 2.5rem; font-weight: 800; color: #66bb6a; margin: 8px 0 10px; }
+
+    /* Eklenenler Detay Paneli */
+    .btn-detay {
+      background: #252525; color: #bbb; border: 1px solid #3a3a3a;
+      border-radius: 8px; padding: 7px 14px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; margin-bottom: 14px;
+    }
+    .detay-liste {
+      background: #141414; border: 1px solid #2e2e2e; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 14px; max-height: 150px; overflow-y: auto;
+      text-align: left;
+    }
+    .detay-satir {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid #242424; font-size: 0.95rem;
+    }
+    .detay-satir:last-child { border-bottom: none; }
+    .detay-tutar { font-weight: 700; color: #e0e0e0; }
+    .detay-tutar.eksi { color: #ef5350; }
+    .detay-meta { font-size: 0.8rem; color: #888; display: flex; gap: 6px; align-items: center; }
+    .detay-not {
+      background: #263238; color: #90caf9; padding: 2px 6px;
+      border-radius: 4px; font-size: 0.72rem;
+    }
+
     input[type="number"] {
       width: 100%; padding: 14px; font-size: 1.4rem; text-align: center;
       border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     button.aksiyon {
       padding: 14px; font-size: 1rem; font-weight: 700; border: none;
       border-radius: 10px; cursor: pointer; color: #fff;
     }
     .btn-ekle { background: #2e7d32; }
     .btn-yaz { background: #1565c0; }
+    .btn-tasi { width: 100%; background: #e65100; margin-bottom: 10px; }
     .btn-temizle { width: 100%; background: #c62828; margin-bottom: 10px; }
     .btn-kapat { width: 100%; background: #333; }
     .btn-giris { width: 100%; background: #2e7d32; }
+
+    /* Masa Taşıma Paneli */
+    .tasima-panel {
+      background: #141414; border: 1px solid #333; border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .tasima-baslik { font-size: 0.9rem; color: #ccc; margin: 0 0 10px; font-weight: 600; }
+    .tasima-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .hedef-btn {
+      background: #242424; border: 1px solid #3d3d3d; border-radius: 8px;
+      padding: 10px 4px; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .hedef-btn.dolu { border-color: #2e7d32; background: #1a2e22; }
+    .hedef-no { font-size: 0.9rem; font-weight: 700; }
+    .hedef-tutar { font-size: 0.75rem; color: #999; }
+    .hedef-btn.dolu .hedef-tutar { color: #81c784; }
   </style>
 </head>
 <body>
@@ -125,11 +171,22 @@
       <div class="modal">
         <h2 id="modalBaslik">Masa 1</h2>
         <div class="mevcut-tutar" id="modalTutar">0 ₺</div>
+
+        <button id="btnDetay" class="btn-detay gizli">Eklenenleri Gör</button>
+        <div id="detayListe" class="detay-liste gizli"></div>
+
         <input type="number" id="tutarInput" inputmode="decimal" placeholder="Tutar girin (örn: 150)">
         <div class="btn-row">
           <button class="aksiyon btn-ekle" id="btnEkle">+ Ekle</button>
           <button class="aksiyon btn-yaz" id="btnYaz">Tutarı Yaz</button>
         </div>
+
+        <button class="aksiyon btn-tasi gizli" id="btnTasi">Masa Taşı</button>
+        <div id="tasimaPanel" class="tasima-panel gizli">
+          <p class="tasima-baslik">Hangi masaya taşınsın?</p>
+          <div class="tasima-grid" id="tasimaGrid"></div>
+        </div>
+
         <button class="aksiyon btn-temizle" id="btnTemizle">Hesabı Al / Temizle</button>
         <button class="aksiyon btn-kapat" id="btnKapat">Kapat</button>
       </div>
@@ -159,6 +216,8 @@
     const MASA_SAYISI = 10;
     let masalarVeri = {};
     let seciliMasa = null;
+    let detayAcik = false;
+    let tasimaAcik = false;
     let unsubConnected = null;
     let unsubMasalar = null;
 
@@ -174,6 +233,35 @@
     const modalTutarEl = document.getElementById("modalTutar");
     const tutarInputEl = document.getElementById("tutarInput");
     const statusEl = document.getElementById("status");
+    const btnDetayEl = document.getElementById("btnDetay");
+    const detayListeEl = document.getElementById("detayListe");
+    const btnTasiEl = document.getElementById("btnTasi");
+    const tasimaPanelEl = document.getElementById("tasimaPanel");
+    const tasimaGridEl = document.getElementById("tasimaGrid");
+
+    // Eski (tek sayı) ve yeni (toplam + kalemler) veri formatını ortak hale getir
+    function parseMasa(raw) {
+      if (raw === null || raw === undefined) {
+        return { toplam: 0, kalemler: [] };
+      }
+      if (typeof raw === "number") {
+        const tutar = Number(raw.toFixed(2));
+        return {
+          toplam: tutar,
+          kalemler: tutar > 0 ? [{ tutar, saat: "" }] : []
+        };
+      }
+      const toplam = Number(Number(raw.toplam || 0).toFixed(2));
+      const hamKalemler = Array.isArray(raw.kalemler)
+        ? raw.kalemler
+        : (raw.kalemler ? Object.values(raw.kalemler) : []);
+      const kalemler = hamKalemler.filter(Boolean);
+      return { toplam, kalemler };
+    }
+
+    function simdiSaat() {
+      return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
 
     for (let i = 1; i <= MASA_SAYISI; i++) {
       const btn = document.createElement("button");
@@ -182,6 +270,111 @@
       btn.innerHTML = `<span class="masa-no">Masa ${i}</span><span class="masa-tutar">0 ₺</span>`;
       btn.addEventListener("click", () => modalAc(i));
       gridEl.appendChild(btn);
+    }
+
+    function modalGuncelle() {
+      if (seciliMasa === null) return;
+      const masa = parseMasa(masalarVeri[seciliMasa]);
+      modalTutarEl.textContent = `${masa.toplam} ₺`;
+
+      // Eklenenler butonu ve listesi
+      if (masa.kalemler.length > 0) {
+        btnDetayEl.classList.remove("gizli");
+        btnDetayEl.textContent = detayAcik
+          ? `Eklenenleri Gizle (${masa.kalemler.length}) ▴`
+          : `Eklenenleri Gör (${masa.kalemler.length}) ▾`;
+
+        if (detayAcik) {
+          detayListeEl.classList.remove("gizli");
+          detayListeEl.innerHTML = "";
+          masa.kalemler.forEach((k, idx) => {
+            const satir = document.createElement("div");
+            satir.className = "detay-satir";
+            const isaret = idx === 0 ? "" : (k.tutar > 0 ? "+" : "");
+            const tutarClass = k.tutar < 0 ? "detay-tutar eksi" : "detay-tutar";
+            const notHtml = k.not ? `<span class="detay-not">${k.not}</span>` : "";
+            satir.innerHTML = `
+              <span class="${tutarClass}">${idx + 1}. ${isaret}${k.tutar} ₺</span>
+              <span class="detay-meta">${notHtml}<span>${k.saat || ""}</span></span>
+            `;
+            detayListeEl.appendChild(satir);
+          });
+        } else {
+          detayListeEl.classList.add("gizli");
+        }
+      } else {
+        detayAcik = false;
+        btnDetayEl.classList.add("gizli");
+        detayListeEl.classList.add("gizli");
+      }
+
+      // Masa Taşıma butonu ve hedef ızgarası
+      if (masa.toplam > 0) {
+        btnTasiEl.classList.remove("gizli");
+        btnTasiEl.textContent = tasimaAcik ? "Taşımayı İptal Et" : "Masa Taşı";
+        if (tasimaAcik) {
+          tasimaPanelEl.classList.remove("gizli");
+          tasimaGridEl.innerHTML = "";
+          for (let i = 1; i <= MASA_SAYISI; i++) {
+            if (i === seciliMasa) continue;
+            const hedef = parseMasa(masalarVeri[i]);
+            const hBtn = document.createElement("button");
+            hBtn.className = hedef.toplam > 0 ? "hedef-btn dolu" : "hedef-btn";
+            hBtn.innerHTML = `
+              <span class="hedef-no">Masa ${i}</span>
+              <span class="hedef-tutar">${hedef.toplam > 0 ? hedef.toplam + " ₺" : "Boş"}</span>
+            `;
+            hBtn.addEventListener("click", () => masaTasi(seciliMasa, i));
+            tasimaGridEl.appendChild(hBtn);
+          }
+        } else {
+          tasimaPanelEl.classList.add("gizli");
+        }
+      } else {
+        tasimaAcik = false;
+        btnTasiEl.classList.add("gizli");
+        tasimaPanelEl.classList.add("gizli");
+      }
+    }
+
+    function masaTasi(kaynakNo, hedefNo) {
+      const kaynak = parseMasa(masalarVeri[kaynakNo]);
+      const hedef = parseMasa(masalarVeri[hedefNo]);
+      if (kaynak.toplam <= 0) return;
+
+      const mesaj = hedef.toplam > 0
+        ? `Masa ${hedefNo} dolu (${hedef.toplam} ₺). Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) üzerine eklensin mi? (Yeni toplam: ${Number((hedef.toplam + kaynak.toplam).toFixed(2))} ₺)`
+        : `Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) Masa ${hedefNo}'e taşınsın mı?`;
+
+      if (!confirm(mesaj)) return;
+
+      runTransaction(ref(db, "masalar"), (mevcut) => {
+        if (!mevcut) return mevcut;
+        const yeniVeri = {};
+        for (let i = 1; i <= MASA_SAYISI; i++) {
+          if (mevcut[i] !== undefined && mevcut[i] !== null) {
+            yeniVeri[i] = mevcut[i];
+          }
+        }
+        const kVeri = parseMasa(yeniVeri[kaynakNo]);
+        if (kVeri.toplam <= 0) return;
+        const hVeri = parseMasa(yeniVeri[hedefNo]);
+
+        const tasinanKalemler = kVeri.kalemler.map((k) => ({
+          tutar: k.tutar,
+          saat: k.saat || "",
+          not: k.not || `Masa ${kaynakNo}'den`
+        }));
+
+        yeniVeri[hedefNo] = {
+          toplam: Number((hVeri.toplam + kVeri.toplam).toFixed(2)),
+          kalemler: [...hVeri.kalemler, ...tasinanKalemler]
+        };
+        yeniVeri[kaynakNo] = { toplam: 0, kalemler: [] };
+        return yeniVeri;
+      });
+
+      modalKapat();
     }
 
     function dinleyicileriDurdur() {
@@ -201,14 +394,12 @@
       unsubMasalar = onValue(ref(db, "masalar"), (snapshot) => {
         masalarVeri = snapshot.val() || {};
         for (let i = 1; i <= MASA_SAYISI; i++) {
-          const tutar = Number(masalarVeri[i] || 0);
+          const masa = parseMasa(masalarVeri[i]);
           const btn = document.getElementById(`masa-${i}`);
-          btn.querySelector(".masa-tutar").textContent = `${tutar} ₺`;
-          btn.classList.toggle("dolu", tutar > 0);
+          btn.querySelector(".masa-tutar").textContent = `${masa.toplam} ₺`;
+          btn.classList.toggle("dolu", masa.toplam > 0);
         }
-        if (seciliMasa !== null) {
-          modalTutarEl.textContent = `${Number(masalarVeri[seciliMasa] || 0)} ₺`;
-        }
+        modalGuncelle();
       });
     }
 
@@ -253,9 +444,11 @@
 
     function modalAc(masaNo) {
       seciliMasa = masaNo;
+      detayAcik = false;
+      tasimaAcik = false;
       modalBaslikEl.textContent = `Masa ${masaNo}`;
-      modalTutarEl.textContent = `${Number(masalarVeri[masaNo] || 0)} ₺`;
       tutarInputEl.value = "";
+      modalGuncelle();
       overlayEl.classList.add("acik");
       tutarInputEl.focus();
     }
@@ -263,13 +456,29 @@
     function modalKapat() {
       overlayEl.classList.remove("acik");
       seciliMasa = null;
+      detayAcik = false;
+      tasimaAcik = false;
     }
+
+    btnDetayEl.addEventListener("click", () => {
+      detayAcik = !detayAcik;
+      modalGuncelle();
+    });
+
+    btnTasiEl.addEventListener("click", () => {
+      tasimaAcik = !tasimaAcik;
+      modalGuncelle();
+    });
 
     document.getElementById("btnEkle").addEventListener("click", () => {
       const deger = parseFloat(tutarInputEl.value);
       if (isNaN(deger) || deger === 0) return;
+      const saat = simdiSaat();
       runTransaction(ref(db, `masalar/${seciliMasa}`), (mevcut) => {
-        return Math.max(0, Number(((mevcut || 0) + deger).toFixed(2)));
+        const masa = parseMasa(mevcut);
+        const yeniToplam = Math.max(0, Number((masa.toplam + deger).toFixed(2)));
+        const yeniKalemler = [...masa.kalemler, { tutar: Number(deger.toFixed(2)), saat }];
+        return { toplam: yeniToplam, kalemler: yeniToplam === 0 ? [] : yeniKalemler };
       });
       tutarInputEl.value = "";
     });
@@ -277,13 +486,21 @@
     document.getElementById("btnYaz").addEventListener("click", () => {
       const deger = parseFloat(tutarInputEl.value);
       if (isNaN(deger) || deger < 0) return;
-      set(ref(db, `masalar/${seciliMasa}`), Number(deger.toFixed(2)));
+      const yuvarlanmis = Number(deger.toFixed(2));
+      const mevcutMasa = parseMasa(masalarVeri[seciliMasa]);
+      if (yuvarlanmis === 0) {
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
+      } else {
+        const kalem = { tutar: yuvarlanmis, saat: simdiSaat() };
+        if (mevcutMasa.toplam > 0) kalem.not = "Düzeltildi";
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: yuvarlanmis, kalemler: [kalem] });
+      }
       tutarInputEl.value = "";
     });
 
     document.getElementById("btnTemizle").addEventListener("click", () => {
       if (confirm(`Masa ${seciliMasa} hesabı sıfırlansın mı?`)) {
-        set(ref(db, `masalar/${seciliMasa}`), 0);
+        set(ref(db, `masalar/${seciliMasa}`), { toplam: 0, kalemler: [] });
         modalKapat();
       }
     });
