@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Masa Hesap Takip</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 16px; background: #121212; color: #f5f5f5; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .status { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .online { background: #1b5e20; color: #a5d6a7; }
+    .offline { background: #b71c1c; color: #ffcdd2; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 700px) {
+      .grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .masa-btn {
+      background: #1e1e1e;
+      border: 2px solid #333;
+      border-radius: 14px;
+      padding: 24px 12px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+    .masa-btn:active { transform: scale(0.97); }
+    .masa-btn.dolu { background: #1a2e22; border-color: #2e7d32; }
+    .masa-no { font-size: 1.2rem; font-weight: 700; }
+    .masa-tutar { font-size: 1.5rem; font-weight: 800; color: #888; }
+    .masa-btn.dolu .masa-tutar { color: #66bb6a; }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.acik { display: flex; }
+    .modal {
+      background: #1e1e1e; border: 1px solid #333; border-radius: 16px;
+      width: 100%; max-width: 380px; padding: 24px; text-align: center;
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 1.5rem; }
+    .mevcut-tutar { font-size: 2.6rem; font-weight: 800; color: #66bb6a; margin: 12px 0 20px; }
+    input[type="number"] {
+      width: 100%; padding: 14px; font-size: 1.4rem; text-align: center;
+      border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
+      margin-bottom: 14px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    button.aksiyon {
+      padding: 14px; font-size: 1rem; font-weight: 700; border: none;
+      border-radius: 10px; cursor: pointer; color: #fff;
+    }
+    .btn-ekle { background: #2e7d32; }
+    .btn-yaz { background: #1565c0; }
+    .btn-temizle { width: 100%; background: #c62828; margin-bottom: 10px; }
+    .btn-kapat { width: 100%; background: #333; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Masa Hesapları</h1>
+    <div id="status" class="status offline">Bağlanıyor...</div>
+  </header>
+
+  <div class="grid" id="masaGrid"></div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2 id="modalBaslik">Masa 1</h2>
+      <div class="mevcut-tutar" id="modalTutar">0 ₺</div>
+      <input type="number" id="tutarInput" inputmode="decimal" placeholder="Tutar girin (örn: 150)">
+      <div class="btn-row">
+        <button class="aksiyon btn-ekle" id="btnEkle">+ Ekle</button>
+        <button class="aksiyon btn-yaz" id="btnYaz">Tutarı Yaz</button>
+      </div>
+      <button class="aksiyon btn-temizle" id="btnTemizle">Hesabı Al / Temizle</button>
+      <button class="aksiyon btn-kapat" id="btnKapat">Kapat</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2fgO3tgMRUnMKcUfNi0XkzFRAzVgU3SQ",
+      authDomain: "masa-hesap.firebaseapp.com",
+      databaseURL: "https://masa-hesap-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "masa-hesap",
+      storageBucket: "masa-hesap.firebasestorage.app",
+      messagingSenderId: "409874259367",
+      appId: "1:409874259367:web:c37644ca7fbd02044eaa82",
+      measurementId: "G-5TRQ5N3TGT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const MASA_SAYISI = 10;
+    let masalarVeri = {};
+    let seciliMasa = null;
+
+    const gridEl = document.getElementById("masaGrid");
+    const overlayEl = document.getElementById("overlay");
+    const modalBaslikEl = document.getElementById("modalBaslik");
+    const modalTutarEl = document.getElementById("modalTutar");
+    const tutarInputEl = document.getElementById("tutarInput");
+    const statusEl = document.getElementById("status");
+
+    for (let i = 1; i <= MASA_SAYISI; i++) {
+      const btn = document.createElement("button");
+      btn.className = "masa-btn";
+      btn.id = `masa-${i}`;
+      btn.innerHTML = `<span class="masa-no">Masa ${i}</span><span class="masa-tutar">0 ₺</span>`;
+      btn.addEventListener("click", () => modalAc(i));
+      gridEl.appendChild(btn);
+    }
+
+    onValue(ref(db, ".info/connected"), (snap) => {
+      const bagli = snap.val() === true;
+      statusEl.textContent = bagli ? "Bağlı" : "Bağlantı Yok";
+      statusEl.className = bagli ? "status online" : "status offline";
+    });
+
+    onValue(ref(db, "masalar"), (snapshot) => {
+      masalarVeri = snapshot.val() || {};
+      for (let i = 1; i <= MASA_SAYISI; i++) {
+        const tutar = Number(masalarVeri[i] || 0);
+        const btn = document.getElementById(`masa-${i}`);
+        btn.querySelector(".masa-tutar").textContent = `${tutar} ₺`;
+        btn.classList.toggle("dolu", tutar > 0);
+      }
+      if (seciliMasa !== null) {
+        modalTutarEl.textContent = `${Number(masalarVeri[seciliMasa] || 0)} ₺`;
+      }
+    });
+
+    function modalAc(masaNo) {
+      seciliMasa = masaNo;
+      modalBaslikEl.textContent = `Masa ${masaNo}`;
+      modalTutarEl.textContent = `${Number(masalarVeri[masaNo] || 0)} ₺`;
+      tutarInputEl.value = "";
+      overlayEl.classList.add("acik");
+      tutarInputEl.focus();
+    }
+
+    function modalKapat() {
+      overlayEl.classList.remove("acik");
+      seciliMasa = null;
+    }
+
+    document.getElementById("btnEkle").addEventListener("click", () => {
+      const deger = parseFloat(tutarInputEl.value);
+      if (isNaN(deger) || deger === 0) return;
+      runTransaction(ref(db, `masalar/${seciliMasa}`), (mevcut) => {
+        return Math.max(0, Number(((mevcut || 0) + deger).toFixed(2)));
+      });
+      tutarInputEl.value = "";
+    });
+
+    document.getElementById("btnYaz").addEventListener("click", () => {
+      const deger = parseFloat(tutarInputEl.value);
+      if (isNaN(deger) || deger < 0) return;
+      set(ref(db, `masalar/${seciliMasa}`), Number(deger.toFixed(2)));
+      tutarInputEl.value = "";
+    });
+
+    document.getElementById("btnTemizle").addEventListener("click", () => {
+      if (confirm(`Masa ${seciliMasa} hesabı sıfırlansın mı?`)) {
+        set(ref(db, `masalar/${seciliMasa}`), 0);
+        modalKapat();
+      }
+    });
+
+    document.getElementById("btnKapat").addEventListener("click", modalKapat);
+    overlayEl.addEventListener("click", (e) => {
+      if (e.target === overlayEl) modalKapat();
+    });
+  </script>
+</body>
+</html>
