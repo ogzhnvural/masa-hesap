@@ -27,11 +27,11 @@
     }
     .login-hata { color: #ef5350; font-size: 0.9rem; min-height: 20px; margin-bottom: 12px; }
 
-    /* Ana Uygulama */
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
-    h1 { margin: 0; font-size: 1.4rem; }
+    /* Üst Bar & Menü Sekmeleri */
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    h1 { margin: 0; font-size: 1.35rem; }
     .sag-bar { display: flex; align-items: center; gap: 8px; }
-    .status { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .status { padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
     .online { background: #1b5e20; color: #a5d6a7; }
     .offline { background: #b71c1c; color: #ffcdd2; }
     .btn-cikis {
@@ -39,6 +39,19 @@
       padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
     }
 
+    .nav-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #1a1a1a; padding: 5px; border-radius: 12px;
+      border: 1px solid #2c2c2c; margin-bottom: 16px;
+    }
+    .nav-btn {
+      padding: 11px; border: none; border-radius: 9px;
+      background: transparent; color: #999; font-size: 0.98rem; font-weight: 700;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn.aktif { background: #2e7d32; color: #fff; }
+
+    /* Masa Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -70,7 +83,7 @@
     /* Modal */
     .overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
     }
     .overlay.acik { display: flex; }
     .modal {
@@ -89,21 +102,29 @@
     }
     .detay-liste {
       background: #141414; border: 1px solid #2e2e2e; border-radius: 10px;
-      padding: 8px 12px; margin-bottom: 14px; max-height: 150px; overflow-y: auto;
+      padding: 6px 10px; margin-bottom: 14px; max-height: 190px; overflow-y: auto;
       text-align: left;
     }
     .detay-satir {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 0; border-bottom: 1px solid #242424; font-size: 0.95rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 0; border-bottom: 1px solid #242424; font-size: 0.95rem;
     }
     .detay-satir:last-child { border-bottom: none; }
     .detay-tutar { font-weight: 700; color: #e0e0e0; }
     .detay-tutar.eksi { color: #ef5350; }
+    .detay-sag { display: flex; align-items: center; gap: 8px; }
     .detay-meta { font-size: 0.8rem; color: #888; display: flex; gap: 6px; align-items: center; }
     .detay-not {
       background: #263238; color: #90caf9; padding: 2px 6px;
       border-radius: 4px; font-size: 0.72rem;
     }
+    .btn-kalem-sil {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid #5c2323;
+      background: #331616; color: #ef5350; font-size: 1.05rem; font-weight: 700;
+      line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-kalem-sil:active { background: #c62828; color: #fff; }
 
     input[type="number"] {
       width: 100%; padding: 14px; font-size: 1.4rem; text-align: center;
@@ -126,9 +147,7 @@
       padding: 12px; margin-bottom: 12px;
     }
     .tasima-baslik { font-size: 0.9rem; color: #ccc; margin: 0 0 10px; font-weight: 600; }
-    .tasima-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
+    .tasima-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .hedef-btn {
       background: #242424; border: 1px solid #3d3d3d; border-radius: 8px;
       padding: 10px 4px; color: #fff; cursor: pointer;
@@ -138,6 +157,57 @@
     .hedef-no { font-size: 0.9rem; font-weight: 700; }
     .hedef-tutar { font-size: 0.75rem; color: #999; }
     .hedef-btn.dolu .hedef-tutar { color: #81c784; }
+
+    /* Gün Sonu Ekranı */
+    .gun-sonu-wrap { max-width: 780px; margin: 0 auto; }
+    .gun-secici {
+      width: 100%; padding: 13px 14px; font-size: 1rem; font-weight: 600;
+      border-radius: 12px; border: 1px solid #3a3a3a; background: #1e1e1e; color: #fff;
+      margin-bottom: 14px;
+    }
+    .ozet-kart {
+      background: #1a2e22; border: 1px solid #2e7d32; border-radius: 14px;
+      padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .ozet-etiket { font-size: 0.9rem; color: #a5d6a7; font-weight: 600; }
+    .ozet-toplam { font-size: 2.3rem; font-weight: 800; color: #66bb6a; margin: 6px 0 4px; }
+    .ozet-alt { font-size: 0.85rem; color: #bbb; }
+
+    .gorunum-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+    }
+    .gorunum-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid #333;
+      background: #1e1e1e; color: #aaa; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .gorunum-btn.aktif { background: #263238; border-color: #64b5f6; color: #fff; }
+
+    .gecmis-kart {
+      background: #1e1e1e; border: 1px solid #2f2f2f; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .gecmis-kart-baslik {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid #2f2f2f;
+    }
+    .gecmis-masa-adi { font-size: 1.05rem; font-weight: 700; color: #fff; }
+    .gecmis-masa-toplam { font-size: 1.05rem; font-weight: 800; color: #66bb6a; }
+    .gecmis-satir {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid #252525; font-size: 0.95rem;
+    }
+    .gecmis-satir:last-child { border-bottom: none; }
+    .masa-rozet {
+      background: #2b2b2b; color: #e0e0e0; padding: 3px 8px;
+      border-radius: 6px; font-size: 0.82rem; font-weight: 700; margin-right: 8px;
+    }
+    .bos-mesaj {
+      text-align: center; color: #888; background: #1a1a1a;
+      border: 1px dashed #333; border-radius: 12px; padding: 32px 16px;
+    }
+    .bilgi-notu {
+      text-align: center; font-size: 0.78rem; color: #777; margin-top: 16px;
+    }
   </style>
 </head>
 <body>
@@ -163,8 +233,36 @@
       </div>
     </header>
 
-    <div class="grid" id="masaGrid"></div>
+    <div class="nav-bar">
+      <button id="tabMasalar" class="nav-btn aktif">Masalar</button>
+      <button id="tabGunSonu" class="nav-btn">Gün Sonu</button>
+    </div>
 
+    <!-- MASALAR SEKME İÇERİĞİ -->
+    <div id="masalarBolumu">
+      <div class="grid" id="masaGrid"></div>
+    </div>
+
+    <!-- GÜN SONU SEKME İÇERİĞİ -->
+    <div id="gunSonuBolumu" class="gun-sonu-wrap gizli">
+      <select id="gunSecici" class="gun-secici"></select>
+
+      <div class="ozet-kart">
+        <div class="ozet-etiket" id="ozetTarih">Bugün Toplamı</div>
+        <div class="ozet-toplam" id="ozetToplam">0 ₺</div>
+        <div class="ozet-alt" id="ozetAdet">0 işlem</div>
+      </div>
+
+      <div class="gorunum-bar">
+        <button id="btnGorunumMasa" class="gorunum-btn aktif">Masa Masa</button>
+        <button id="btnGorunumSaat" class="gorunum-btn">Saat Sırası</button>
+      </div>
+
+      <div id="gunSonuListe"></div>
+      <div class="bilgi-notu">Son 30 günün verileri saklanır, 30 günü geçen kayıtlar otomatik silinir.</div>
+    </div>
+
+    <!-- MASA MODAL -->
     <div class="overlay" id="overlay">
       <div class="modal">
         <h2 id="modalBaslik">Masa 1</h2>
@@ -190,7 +288,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getDatabase, ref, onValue, set, remove, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -209,12 +307,20 @@
     const auth = getAuth(app);
 
     const MASA_SAYISI = 10;
+    const SAKLAMA_GUN = 30;
+
     let masalarVeri = {};
+    let gecmisVeri = {};
     let seciliMasa = null;
     let detayAcik = false;
     let tasimaAcik = false;
+    let aktifSekme = "masalar";
+    let gunSonuGorunum = "masa";
+    let seciliGun = bugunTarihStr();
+
     let unsubConnected = null;
     let unsubMasalar = null;
+    let unsubGecmis = null;
 
     const yukleniyorEl = document.getElementById("yukleniyor");
     const loginEkraniEl = document.getElementById("loginEkrani");
@@ -222,30 +328,77 @@
     const loginFormEl = document.getElementById("loginForm");
     const loginHataEl = document.getElementById("loginHata");
     const btnGirisEl = document.getElementById("btnGiris");
+    const statusEl = document.getElementById("status");
+
+    const tabMasalarEl = document.getElementById("tabMasalar");
+    const tabGunSonuEl = document.getElementById("tabGunSonu");
+    const masalarBolumuEl = document.getElementById("masalarBolumu");
+    const gunSonuBolumuEl = document.getElementById("gunSonuBolumu");
+
     const gridEl = document.getElementById("masaGrid");
     const overlayEl = document.getElementById("overlay");
     const modalBaslikEl = document.getElementById("modalBaslik");
     const modalTutarEl = document.getElementById("modalTutar");
     const tutarInputEl = document.getElementById("tutarInput");
-    const statusEl = document.getElementById("status");
     const btnDetayEl = document.getElementById("btnDetay");
     const detayListeEl = document.getElementById("detayListe");
     const btnTasiEl = document.getElementById("btnTasi");
     const tasimaPanelEl = document.getElementById("tasimaPanel");
     const tasimaGridEl = document.getElementById("tasimaGrid");
 
+    const gunSeciciEl = document.getElementById("gunSecici");
+    const ozetTarihEl = document.getElementById("ozetTarih");
+    const ozetToplamEl = document.getElementById("ozetToplam");
+    const ozetAdetEl = document.getElementById("ozetAdet");
+    const btnGorunumMasaEl = document.getElementById("btnGorunumMasa");
+    const btnGorunumSaatEl = document.getElementById("btnGorunumSaat");
+    const gunSonuListeEl = document.getElementById("gunSonuListe");
+
+    // Yardımcı Tarih ve Format Fonksiyonları
+    function tarihStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function bugunTarihStr() {
+      return tarihStr(new Date());
+    }
+
+    function simdiSaat() {
+      return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function yeniKalemId() {
+      return `k_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function tarihGuzelYaz(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const yazi = dt.toLocaleDateString("tr-TR", {
+        day: "numeric", month: "long", year: "numeric", weekday: "short"
+      });
+      return str === bugunTarihStr() ? `${yazi} (Bugün)` : yazi;
+    }
+
+    function yuvarla(sayi) {
+      return Number(Number(sayi || 0).toFixed(2));
+    }
+
     function parseMasa(raw) {
       if (raw === null || raw === undefined) {
         return { toplam: 0, kalemler: [] };
       }
       if (typeof raw === "number") {
-        const tutar = Number(raw.toFixed(2));
+        const tutar = yuvarla(raw);
         return {
           toplam: tutar,
           kalemler: tutar > 0 ? [{ tutar, saat: "" }] : []
         };
       }
-      const toplam = Number(Number(raw.toplam || 0).toFixed(2));
+      const toplam = yuvarla(raw.toplam);
       const hamKalemler = Array.isArray(raw.kalemler)
         ? raw.kalemler
         : (raw.kalemler ? Object.values(raw.kalemler) : []);
@@ -253,10 +406,19 @@
       return { toplam, kalemler };
     }
 
-    function simdiSaat() {
-      return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    function eskiGecmisiTemizle(tumGecmis) {
+      if (!tumGecmis) return;
+      const sinirTarih = new Date();
+      sinirTarih.setDate(sinirTarih.getDate() - SAKLAMA_GUN);
+      const sinirStr = tarihStr(sinirTarih);
+      Object.keys(tumGecmis).forEach((gunKey) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(gunKey) && gunKey < sinirStr) {
+          remove(ref(db, `gecmis/${gunKey}`));
+        }
+      });
     }
 
+    // 10 Masa Butonunu Oluştur
     for (let i = 1; i <= MASA_SAYISI; i++) {
       const btn = document.createElement("button");
       btn.className = "masa-btn";
@@ -266,6 +428,150 @@
       gridEl.appendChild(btn);
     }
 
+    // Sekme Geçişi
+    function sekmeDegistir(sekme) {
+      aktifSekme = sekme;
+      const masalarMi = sekme === "masalar";
+      tabMasalarEl.classList.toggle("aktif", masalarMi);
+      tabGunSonuEl.classList.toggle("aktif", !masalarMi);
+      masalarBolumuEl.classList.toggle("gizli", !masalarMi);
+      gunSonuBolumuEl.classList.toggle("gizli", masalarMi);
+      if (!masalarMi) {
+        eskiGecmisiTemizle(gecmisVeri);
+        gunSonuCiz();
+      }
+    }
+
+    tabMasalarEl.addEventListener("click", () => sekmeDegistir("masalar"));
+    tabGunSonuEl.addEventListener("click", () => sekmeDegistir("gunSonu"));
+
+    btnGorunumMasaEl.addEventListener("click", () => {
+      gunSonuGorunum = "masa";
+      btnGorunumMasaEl.classList.add("aktif");
+      btnGorunumSaatEl.classList.remove("aktif");
+      gunSonuCiz();
+    });
+
+    btnGorunumSaatEl.addEventListener("click", () => {
+      gunSonuGorunum = "saat";
+      btnGorunumSaatEl.classList.add("aktif");
+      btnGorunumMasaEl.classList.remove("aktif");
+      gunSonuCiz();
+    });
+
+    gunSeciciEl.addEventListener("change", () => {
+      seciliGun = gunSeciciEl.value;
+      gunSonuCiz();
+    });
+
+    // Gün Sonu Ekranını Çiz
+    function gunSonuCiz() {
+      const bugun = bugunTarihStr();
+      const gunlerSet = new Set([bugun]);
+      Object.keys(gecmisVeri || {}).forEach((k) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k)) gunlerSet.add(k);
+      });
+      const siraliGunler = Array.from(gunlerSet).sort((a, b) => b.localeCompare(a));
+
+      if (!siraliGunler.includes(seciliGun)) {
+        seciliGun = bugun;
+      }
+
+      // Gün seçiciyi doldur
+      gunSeciciEl.innerHTML = "";
+      siraliGunler.forEach((gun) => {
+        const kayitlar = gecmisVeri[gun] ? Object.values(gecmisVeri[gun]).filter(Boolean) : [];
+        const gunToplam = yuvarla(kayitlar.reduce((t, x) => t + Number(x.tutar || 0), 0));
+        const opt = document.createElement("option");
+        opt.value = gun;
+        opt.textContent = `${tarihGuzelYaz(gun)} — ${gunToplam} ₺`;
+        if (gun === seciliGun) opt.selected = true;
+        gunSeciciEl.appendChild(opt);
+      });
+
+      const seciliKayitlar = gecmisVeri[seciliGun]
+        ? Object.values(gecmisVeri[seciliGun]).filter(Boolean)
+        : [];
+
+      const toplamCiro = yuvarla(seciliKayitlar.reduce((t, x) => t + Number(x.tutar || 0), 0));
+      ozetTarihEl.textContent = tarihGuzelYaz(seciliGun);
+      ozetToplamEl.textContent = `${toplamCiro} ₺`;
+      ozetAdetEl.textContent = `${seciliKayitlar.length} işlem`;
+
+      gunSonuListeEl.innerHTML = "";
+
+      if (seciliKayitlar.length === 0) {
+        gunSonuListeEl.innerHTML = `<div class="bos-mesaj">Bu tarihte kayıtlı işlem yok.</div>`;
+        return;
+      }
+
+      if (gunSonuGorunum === "masa") {
+        // Masalara göre grupla (1'den 10'a)
+        const gruplar = {};
+        seciliKayitlar.forEach((item) => {
+          const mNo = Number(item.masa || 0);
+          if (!gruplar[mNo]) gruplar[mNo] = [];
+          gruplar[mNo].push(item);
+        });
+
+        const masaNolari = Object.keys(gruplar).map(Number).sort((a, b) => a - b);
+        masaNolari.forEach((mNo) => {
+          const liste = gruplar[mNo].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          const mToplam = yuvarla(liste.reduce((t, x) => t + Number(x.tutar || 0), 0));
+
+          const kart = document.createElement("div");
+          kart.className = "gecmis-kart";
+
+          const baslik = document.createElement("div");
+          baslik.className = "gecmis-kart-baslik";
+          baslik.innerHTML = `
+            <span class="gecmis-masa-adi">Masa ${mNo} (${liste.length})</span>
+            <span class="gecmis-masa-toplam">${mToplam} ₺</span>
+          `;
+          kart.appendChild(baslik);
+
+          liste.forEach((k, idx) => {
+            const satir = document.createElement("div");
+            satir.className = "gecmis-satir";
+            const isaret = k.tutar > 0 ? "+" : "";
+            const tutarClass = k.tutar < 0 ? "detay-tutar eksi" : "detay-tutar";
+            const notHtml = k.not ? `<span class="detay-not">${k.not}</span>` : "";
+            satir.innerHTML = `
+              <span class="${tutarClass}">${idx + 1}. ${isaret}${k.tutar} ₺</span>
+              <span class="detay-meta">${notHtml}<span>${k.saat || ""}</span></span>
+            `;
+            kart.appendChild(satir);
+          });
+
+          gunSonuListeEl.appendChild(kart);
+        });
+      } else {
+        // Saat sırasına göre (en yeni en üstte)
+        const sirali = [...seciliKayitlar].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        const kart = document.createElement("div");
+        kart.className = "gecmis-kart";
+
+        sirali.forEach((k) => {
+          const satir = document.createElement("div");
+          satir.className = "gecmis-satir";
+          const isaret = k.tutar > 0 ? "+" : "";
+          const tutarClass = k.tutar < 0 ? "detay-tutar eksi" : "detay-tutar";
+          const notHtml = k.not ? `<span class="detay-not">${k.not}</span>` : "";
+          satir.innerHTML = `
+            <div>
+              <span class="masa-rozet">Masa ${k.masa}</span>
+              <span class="${tutarClass}">${isaret}${k.tutar} ₺</span>
+            </div>
+            <span class="detay-meta">${notHtml}<span>${k.saat || ""}</span></span>
+          `;
+          kart.appendChild(satir);
+        });
+
+        gunSonuListeEl.appendChild(kart);
+      }
+    }
+
+    // Modal İçeriğini Güncelle
     function modalGuncelle() {
       if (seciliMasa === null) return;
       const masa = parseMasa(masalarVeri[seciliMasa]);
@@ -286,10 +592,25 @@
             const isaret = idx === 0 ? "" : (k.tutar > 0 ? "+" : "");
             const tutarClass = k.tutar < 0 ? "detay-tutar eksi" : "detay-tutar";
             const notHtml = k.not ? `<span class="detay-not">${k.not}</span>` : "";
-            satir.innerHTML = `
-              <span class="${tutarClass}">${idx + 1}. ${isaret}${k.tutar} ₺</span>
-              <span class="detay-meta">${notHtml}<span>${k.saat || ""}</span></span>
-            `;
+
+            const solSpan = document.createElement("span");
+            solSpan.className = tutarClass;
+            solSpan.textContent = `${idx + 1}. ${isaret}${k.tutar} ₺`;
+
+            const sagDiv = document.createElement("div");
+            sagDiv.className = "detay-sag";
+            sagDiv.innerHTML = `<span class="detay-meta">${notHtml}<span>${k.saat || ""}</span></span>`;
+
+            const silBtn = document.createElement("button");
+            silBtn.className = "btn-kalem-sil";
+            silBtn.type = "button";
+            silBtn.title = "Bu kalemi sil";
+            silBtn.textContent = "×";
+            silBtn.addEventListener("click", () => kalemSil(seciliMasa, k, idx));
+
+            sagDiv.appendChild(silBtn);
+            satir.appendChild(solSpan);
+            satir.appendChild(sagDiv);
             detayListeEl.appendChild(satir);
           });
         } else {
@@ -329,16 +650,54 @@
       }
     }
 
+    // Tek Kalem Silme (Hem Masadan Hem Gün Sonundan Düşer)
+    function kalemSil(masaNo, kalem, idx) {
+      if (!confirm(`Masa ${masaNo}'den ${kalem.tutar} ₺ silinsin mi?\n(Gün sonu toplamından da düşülür.)`)) {
+        return;
+      }
+
+      const silinecekId = kalem.id || null;
+      const silinecekTarih = kalem.tarih || null;
+
+      runTransaction(ref(db, `masalar/${masaNo}`), (mevcut) => {
+        const masa = parseMasa(mevcut);
+        let hedefIndex = -1;
+        if (silinecekId) {
+          hedefIndex = masa.kalemler.findIndex((x) => x.id === silinecekId);
+        } else if (idx >= 0 && idx < masa.kalemler.length) {
+          hedefIndex = idx;
+        }
+        if (hedefIndex === -1) return;
+
+        const yeniKalemler = masa.kalemler.filter((_, i) => i !== hedefIndex);
+        const yeniToplam = Math.max(
+          0,
+          yuvarla(yeniKalemler.reduce((t, x) => t + Number(x.tutar || 0), 0))
+        );
+        return {
+          toplam: yeniToplam,
+          kalemler: yeniKalemler
+        };
+      }).then((res) => {
+        if (res.committed && silinecekId && silinecekTarih) {
+          remove(ref(db, `gecmis/${silinecekTarih}/${silinecekId}`));
+        }
+      });
+    }
+
+    // Masa Taşıma
     function masaTasi(kaynakNo, hedefNo) {
       const kaynak = parseMasa(masalarVeri[kaynakNo]);
       const hedef = parseMasa(masalarVeri[hedefNo]);
       if (kaynak.toplam <= 0) return;
 
       const mesaj = hedef.toplam > 0
-        ? `Masa ${hedefNo} dolu (${hedef.toplam} ₺). Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) üzerine eklensin mi? (Yeni toplam: ${Number((hedef.toplam + kaynak.toplam).toFixed(2))} ₺)`
+        ? `Masa ${hedefNo} dolu (${hedef.toplam} ₺). Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) üzerine eklensin mi? (Yeni toplam: ${yuvarla(hedef.toplam + kaynak.toplam)} ₺)`
         : `Masa ${kaynakNo} hesabı (${kaynak.toplam} ₺) Masa ${hedefNo}'e taşınsın mı?`;
 
       if (!confirm(mesaj)) return;
+
+      let tasinanKalemlerRef = [];
 
       runTransaction(ref(db, "masalar"), (mevcut) => {
         if (!mevcut) return mevcut;
@@ -352,26 +711,46 @@
         if (kVeri.toplam <= 0) return;
         const hVeri = parseMasa(yeniVeri[hedefNo]);
 
-        const tasinanKalemler = kVeri.kalemler.map((k) => ({
-          tutar: k.tutar,
-          saat: k.saat || "",
-          not: k.not || `Masa ${kaynakNo}'den`
-        }));
+        const tasinanKalemler = kVeri.kalemler.map((k) => {
+          const kopya = {
+            tutar: k.tutar,
+            saat: k.saat || "",
+            not: k.not || `Masa ${kaynakNo}'den`
+          };
+          if (k.id) kopya.id = k.id;
+          if (k.tarih) kopya.tarih = k.tarih;
+          return kopya;
+        });
+
+        tasinanKalemlerRef = tasinanKalemler;
 
         yeniVeri[hedefNo] = {
-          toplam: Number((hVeri.toplam + kVeri.toplam).toFixed(2)),
+          toplam: yuvarla(hVeri.toplam + kVeri.toplam),
           kalemler: [...hVeri.kalemler, ...tasinanKalemler]
         };
         yeniVeri[kaynakNo] = { toplam: 0, kalemler: [] };
         return yeniVeri;
+      }).then((res) => {
+        if (!res.committed) return;
+        // Taşınan kalemleri Gün Sonu geçmişinde de yeni masasına güncelle
+        tasinanKalemlerRef.forEach((k) => {
+          if (k.id && k.tarih && gecmisVeri[k.tarih] && gecmisVeri[k.tarih][k.id]) {
+            update(ref(db, `gecmis/${k.tarih}/${k.id}`), {
+              masa: hedefNo,
+              not: `Masa ${kaynakNo} → ${hedefNo}`
+            });
+          }
+        });
       });
 
       modalKapat();
     }
 
+    // Firebase Dinleyicileri
     function dinleyicileriDurdur() {
       if (unsubConnected) { unsubConnected(); unsubConnected = null; }
       if (unsubMasalar) { unsubMasalar(); unsubMasalar = null; }
+      if (unsubGecmis) { unsubGecmis(); unsubGecmis = null; }
     }
 
     function dinleyicileriBaslat() {
@@ -393,8 +772,17 @@
         }
         modalGuncelle();
       });
+
+      unsubGecmis = onValue(ref(db, "gecmis"), (snapshot) => {
+        gecmisVeri = snapshot.val() || {};
+        eskiGecmisiTemizle(gecmisVeri);
+        if (aktifSekme === "gunSonu") {
+          gunSonuCiz();
+        }
+      });
     }
 
+    // Oturum Yönetimi
     onAuthStateChanged(auth, (user) => {
       yukleniyorEl.classList.add("gizli");
       if (user) {
@@ -462,17 +850,41 @@
       modalGuncelle();
     });
 
-    document.getElementById("btnEkle").addEventListener("click", () => {
+    function tutarEkle() {
       const deger = parseFloat(tutarInputEl.value);
-      if (isNaN(deger) || deger === 0) return;
+      if (isNaN(deger) || deger === 0 || seciliMasa === null) return;
+
+      const hedefMasa = seciliMasa;
+      const tutar = yuvarla(deger);
       const saat = simdiSaat();
-      runTransaction(ref(db, `masalar/${seciliMasa}`), (mevcut) => {
+      const tarih = bugunTarihStr();
+      const id = yeniKalemId();
+      const ts = Date.now();
+
+      runTransaction(ref(db, `masalar/${hedefMasa}`), (mevcut) => {
         const masa = parseMasa(mevcut);
-        const yeniToplam = Math.max(0, Number((masa.toplam + deger).toFixed(2)));
-        const yeniKalemler = [...masa.kalemler, { tutar: Number(deger.toFixed(2)), saat }];
+        const yeniToplam = Math.max(0, yuvarla(masa.toplam + tutar));
+        const yeniKalemler = [...masa.kalemler, { id, tutar, saat, tarih }];
         return { toplam: yeniToplam, kalemler: yeniToplam === 0 ? [] : yeniKalemler };
+      }).then((res) => {
+        if (res.committed) {
+          set(ref(db, `gecmis/${tarih}/${id}`), {
+            id,
+            masa: hedefMasa,
+            tutar,
+            saat,
+            tarih,
+            ts
+          });
+        }
       });
+
       tutarInputEl.value = "";
+    }
+
+    document.getElementById("btnEkle").addEventListener("click", tutarEkle);
+    tutarInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tutarEkle();
     });
 
     document.getElementById("btnTemizle").addEventListener("click", () => {
